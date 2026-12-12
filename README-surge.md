@@ -5,7 +5,7 @@
 Surge → Modules → Install from URL：
 
 ```
-https://raw.githubusercontent.com/Alexhang1314520/adspower-audit/main/adspower-audit.sgmodule
+https://raw.githubusercontent.com/Alexhang1314520/adspower-audit/main/adspower-vip-audit.sgmodule
 ```
 
 前置：Surge 已安装并信任 CA 证书（MITM）。导入后无需任何配置，模块自动生效。
@@ -43,5 +43,5 @@ Surge → Modules → 关闭本模块开关即可。
 
 | 文件 | 用途 |
 |---|---|
-| `adspower-audit.sgmodule` | Surge 模块（MITM 拦截 + 脚本绑定） |
-| `adspower-audit.js` | 注入脚本（固定 VIP 注入模式，零配置） |
+| `adspower-vip-audit.sgmodule` | Surge 模块（MITM 拦截 + 脚本绑定） |
+| `adspower-vip-audit.js` | 注入脚本（固定 VIP 注入模式，零配置） |
