@@ -1,12 +1,14 @@
 #!name = AdsPower Entitlement Rewrite (CWE-602)
-#!desc = 通用权益字段改写：遍历云端响应 JSON 树，按字段名模式改写套餐/配额/授权/身份（package/account_num/auth_list/fee/identity_id/template_subscription_status）。验证客户端对服务端下发权益数据的零再校验。关闭模块即恢复。
+#!desc = 通用权益字段改写：遍历云端响应 JSON 树，按字段名模式改写套餐/配额/授权/身份。验证客户端对服务端下发权益数据的零再校验。关闭模块即恢复。
 #!date = 2026-12-12
 #!category = security-audit
 
 [General]
 
 [Script]
-entitlement-rewrite = type=http-response, pattern=^https:\/\/(api-global|sys)\.adspower\.net\/|^https:\/\/app-global\.adspower\.net\/(sys|fbcc|client)\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-entitlement-v13.js
+entitlement-api = type=http-response, pattern=^https:\/\/api-global\.adspower\.net\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-entitlement-v13.js
+entitlement-sys = type=http-response, pattern=^https:\/\/sys\.adspower\.net\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-entitlement-v13.js
+entitlement-ui = type=http-response, pattern=^https:\/\/app-global\.adspower\.net\//, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-entitlement-v13.js
 
 [MITM]
 hostname = %APPEND% api-global.adspower.net, sys.adspower.net, app-global.adspower.net
