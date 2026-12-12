@@ -97,6 +97,25 @@ function main() {
 
   var patched = 0;
 
+  // 0) 配额实时统计（get-usage-stats-real-time）：data 为数组
+  if (Object.prototype.toString.call(body.data) === '[object Array]') {
+    for (var qi = 0; qi < body.data.length; qi++) {
+      var q = body.data[qi];
+      if (q && typeof q === 'object') {
+        if ('total' in q) { q.total = '999'; patched++; }
+        if ('used' in q && +q.used > 0) { q.used = '0'; patched++; }
+        if ('used_num' in q) { q.used_num = '0'; patched++; }
+        if ('max_num' in q) { q.max_num = '999'; patched++; }
+        if ('limit' in q) { q.limit = '999'; patched++; }
+      }
+    }
+    if (patched > 0) {
+      console.log(TAG + ' quota-array patched=' + patched + ' ' + path.slice(0, 50));
+      $done({ body: JSON.stringify(body) });
+      return;
+    }
+  }
+
   // 1) 顶层 data 对象
   if (body.data && typeof body.data === 'object') {
     patched += patchData(body.data);
