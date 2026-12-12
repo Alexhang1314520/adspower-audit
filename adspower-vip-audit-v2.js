@@ -17,7 +17,7 @@
  * 仅用于授权沙盒环境内的客户端鉴权审计（CWE-602）。
  */
 
-const TAG = '[ADS-AUDIT]';
+const TAG = '[ADS-AUDIT-V2]';
 const MODE = 'vip'; // 如需基础对照，改为 'ok'
 
 function respond(obj) {

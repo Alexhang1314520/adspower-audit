@@ -1,0 +1,19 @@
+#!name = AdsPower VIP Branch Audit (CWE-602)
+#!desc = 拦截 AdsPower 云端 API 并注入合成应答：check-api-key 放行 + VIP 完全体 profile（数据即权益验证）。粘贴导入 + 开 MITM 即生效，无需配置。关闭模块即恢复真实云端。
+#!date = 2026-12-12
+#!category = security-audit
+
+[General]
+
+[Rule]
+# 可选：让 AdsPower 流量直连（避免全局代理干扰测试）。按需去注释。
+# DOMAIN-SUFFIX,adspower.net,DIRECT
+
+[Script]
+# —— 云端 API 应答注入（参数以空格分隔；debug=true 便于在 Event Log 确认执行） ——
+http-response ads-audit-api pattern=^https:\/\/api-global\.adspower\.net\/ script-path=https://raw.githubusercontent.com/Alexhang1314520/adspower-audit/main/adspower-vip-audit-v2.js requires-body=true timeout=30 debug=true
+http-response ads-audit-sys pattern=^https:\/\/sys\.adspower\.net\/ script-path=https://raw.githubusercontent.com/Alexhang1314520/adspower-audit/main/adspower-vip-audit-v2.js requires-body=true timeout=30 debug=true
+http-response ads-audit-ui pattern=^https:\/\/app-global\.adspower\.net\/(sys|fbcc|client)\/ script-path=https://raw.githubusercontent.com/Alexhang1314520/adspower-audit/main/adspower-vip-audit-v2.js requires-body=true timeout=30 debug=true
+
+[MITM]
+hostname = %APPEND% api-global.adspower.net, sys.adspower.net, app-global.adspower.net
