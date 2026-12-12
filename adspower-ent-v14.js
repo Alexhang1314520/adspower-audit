@@ -66,7 +66,8 @@ function patchData(d) {
     if ('current_user_num' in d.product_info) d.product_info.current_user_num = '999';
   }
 
-  if ('auth_list' in d) { grantAuth(d); n++; }
+  if (Object.prototype.toString.call(d.auth_list) !== '[object Array]') { d.auth_list = AUTH_GRANTS.slice(); n++; }
+  else { grantAuth(d); n++; }
   return n;
 }
 
