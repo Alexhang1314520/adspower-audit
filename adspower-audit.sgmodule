@@ -1,0 +1,20 @@
+#!name = AdsPower VIP Branch Audit (CWE-602)
+#!desc = 拦截 AdsPower 云端 API 并注入可控应答：错误码矩阵(9110/1001/4007/4013/7500/reset) + 合成 profile。切换模式: curl "http://ads-audit.local/set?mode=9110"，恢复: mode=passthrough
+#!date = 2026-12-12
+#!category = security-audit
+
+[General]
+
+[Rule]
+# 可选：让 AdsPower 流量直连（避免全局代理干扰测试）。按需去注释。
+# DOMAIN-SUFFIX,adspower.net,DIRECT
+
+[Script]
+# —— 模式切换端点：curl "http://ads-audit.local/set?mode=<mode>" ——
+http-request ads-audit-set pattern=^http:\/\/ads-audit\.local\/ script-path=https://raw.githubusercontent.com/Alexhang1314520/adspower-audit/main/adspower-audit.js requires-body=false timeout=10, debug=false
+
+# —— 云端 API 应答注入（业务 API 域 + 云 UI 的 API 子路径） ——
+http-response ads-audit-inject pattern=^https:\/\/(api-global|sys)\.adspower\.net\/|^https:\/\/app-global\.adspower\.net\/(sys|fbcc|client)\/ script-path=https://raw.githubusercontent.com/Alexhang1314520/adspower-audit/main/adspower-audit.js requires-body=true timeout=30, debug=false
+
+[MITM]
+hostname = %APPEND% api-global.adspower.net, sys.adspower.net, app-global.adspower.net
