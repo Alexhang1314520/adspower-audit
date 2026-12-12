@@ -68,6 +68,22 @@ function patchData(d) {
 
   if (Object.prototype.toString.call(d.auth_list) !== '[object Array]') { d.auth_list = AUTH_GRANTS.slice(); n++; }
   else { grantAuth(d); n++; }
+
+  // 配额包信息（客户端本地预判的数据源）
+  var pkgs = ['account_package_info','temp_user_package_info','expired_account_package_info','lifelong_user_package_info'];
+  for (var pi = 0; pi < pkgs.length; pi++) {
+    var pk = d[pkgs[pi]];
+    if (pk && typeof pk === 'object') {
+      if ('package_num' in pk) { pk.package_num = '999'; n++; }
+      if ('max_package_num' in pk) { pk.max_package_num = '999'; n++; }
+      if ('enough_num' in pk) pk.enough_num = '1';
+      if ('enough_time' in pk) pk.enough_time = '1';
+      if ('have_account_package' in pk) pk.have_account_package = '1';
+      if ('is_max_package_num' in pk) pk.is_max_package_num = '0';
+      if ('prompt_expired' in pk) pk.prompt_expired = '0';
+      if ('buy_auth' in pk) pk.buy_auth = '1';
+    }
+  }
   return n;
 }
 
