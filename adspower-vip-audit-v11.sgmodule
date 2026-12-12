@@ -1,0 +1,17 @@
+#!name = AdsPower VIP Branch Audit (CWE-602)
+#!desc = DH-MITM 双向翻译：替换无认证 DH 公钥协商 + 请求/响应双向解密改写重加密（data.d 通道）。模拟服务端权威数据被中间人完全接管的 CWE-602 场景。关闭模块即恢复。
+#!date = 2026-12-12
+#!category = security-audit
+
+[General]
+
+[Rule]
+# 可选：让 AdsPower 流量直连。按需去注释。
+# DOMAIN-SUFFIX,adspower.net,DIRECT
+
+[Script]
+ads-audit-req = type=http-request, pattern=^https:\/\/api-global\.adspower\.net\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-vip-audit-v11.js
+ads-audit-resp = type=http-response, pattern=^https:\/\/(api-global|sys)\.adspower\.net\/|^https:\/\/app-global\.adspower\.net\/(sys|fbcc|client)\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-vip-audit-v11.js
+
+[MITM]
+hostname = %APPEND% api-global.adspower.net, sys.adspower.net, app-global.adspower.net
