@@ -121,8 +121,9 @@ function walk(node, depth) {
   patchCount = 0;
   var patched = walk(body, 0);
 
+  var _url = ($request.url || '').replace(/^https?:\/\/[^/]+/, '').slice(0, 70);
   if (patchCount > 0) {
-    console.log(TAG + ' patched ' + patchCount + ' fields @ ' + ($request.url || '').replace(/^https?:\/\/[^/]+/, '').slice(0, 60));
+    console.log(TAG + ' patched ' + patchCount + ' @ ' + _url);
     $done({ body: JSON.stringify(patched) });
   } else {
     $done({});
