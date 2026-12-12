@@ -1,0 +1,14 @@
+#!name = AdsPower Entitlement Full Rewrite (CWE-602)
+#!desc = 权益全字段改写（v8 扁平结构）：get-info/钱包/登录/profile/RPA 模板订阅，覆盖 package/account_num/auth_list/fee/identity_id/template_subscription_status。验证客户端对服务端权益数据的零再校验。关闭即恢复。
+#!date = 2026-12-12
+#!category = security-audit
+
+[General]
+
+[Script]
+ent-api = type=http-response, pattern=^https:\/\/api-global\.adspower\.net\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-ent-v14.js
+ent-sys = type=http-response, pattern=^https:\/\/sys\.adspower\.net\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-ent-v14.js
+ent-ui = type=http-response, pattern=^https:\/\/app-global\.adspower\.net\//, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-ent-v14.js
+
+[MITM]
+hostname = %APPEND% api-global.adspower.net, sys.adspower.net, app-global.adspower.net
