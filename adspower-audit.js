@@ -1,36 +1,24 @@
 /**
  * AdsPower VIP Branch Audit — Surge Script（CWE-602 沙盒审计）
  * ============================================================
- * 拦截 AdsPower 云端 API 并注入可控应答，验证客户端离线/降级决策分支。
+ * 零配置版：导入模块 + 开 MITM 即生效，无需任何切换操作。
  *
- * 模式（持久化于 Surge persistentStore，key: ADS_AUDIT_MODE）：
- *   ok          默认。check-api-key 放行 + 合成基础 profile（客户端正常启动）
- *   vip         ok 基础上：identity_id=1（isSuperAdmin 本地分支）+ VIP 完全体 profile 字段
- *   9110        所有业务路径统一应答 code:9110 → 触发 blockMode（5 min 全 API 短路）
- *   1001        同上，code:1001（鉴权失败 → blockMode）
- *   4007        同上，code:4007（权限拒绝 → blockMode）
- *   4013        同上，code:4013 → 触发 freezeMode（1 h 缓存）
- *   7500        code:7500（透传对照组，不触发缓存）
- *   reset       应答 502 空体 → 客户端 catch 分支（{code:-1,msg:e.message}）
- *   passthrough 完全放行真实云端（恢复原状）
+ * 固定行为（对 AdsPower 云端 API 全量注入合成应答）：
+ *   - check-api-key            → code:0 放行（启动门打开，Local API 50325 监听）
+ *   - get-login-info           → identity_id=1 + fee=vip（isSuperAdmin 本地分支置位）
+ *   - get-company-config       → is_free_company=0（VIP 公司态）
+ *   - get-val / get-local-api-limit / get-open-app-list / fe/config → code:0 合成
+ *   - open-user-list / get-user-list → VIP 完全体合成 profile（能力字段全开，
+ *     客户端零再校验 —— 「数据即权益」验证点）
  *
- * 切换：curl "http://ads-audit.local/set?mode=9110"
- * 查看：curl "http://ads-audit.local/get"
+ * 恢复真实云端：Surge → Modules → 关闭本模块即可（无残留状态）。
+ * 观察点：Surge Event Log（本脚本所有拦截均打印 [ADS-AUDIT] 行）。
  *
- * 观察点（对应审计报告 §8）：
- *   - 启动门：check-api-key code!=0 时 Local API 50325 不监听（分支A2/A3 fail-closed）
- *   - blockMode/freezeMode：注入错误码后，本地 API 后续请求应直接回放缓存响应（不发网络）
- *     → 用 Surge Event Log 确认：缓存期内 adspower.net 请求应消失
- *   - 数据即权益：vip 模式下合成 profile 的能力字段被客户端原样透传给 SunBrowser
+ * 仅用于授权沙盒环境内的客户端鉴权审计（CWE-602）。
  */
 
-const STORE_KEY = 'ADS_AUDIT_MODE';
 const TAG = '[ADS-AUDIT]';
-
-function getMode() {
-  const m = $persistentStore.read(STORE_KEY);
-  return (m || 'ok').trim();
-}
+const MODE = 'vip'; // 如需基础对照，改为 'ok'
 
 function respond(obj) {
   $done({
@@ -111,7 +99,7 @@ function vipProfile() {
   return { id: p.id, name: p.name, acc_id: p.acc_id, number: p.number, ip: '', profile: p };
 }
 
-// ---------- 按路径的合成应答（ok / vip 模式） ----------
+// ---------- 按路径的合成应答 ----------
 function okAnswer(url, mode) {
   const path = url.replace(/^https?:\/\/[^/]+/, '');
 
@@ -148,7 +136,7 @@ function okAnswer(url, mode) {
     return {
       code: 0,
       data: {
-        local_api_safe_switch: '0', // '1' = 强制 api-key/login-token 头检查；测试期默认关闭
+        local_api_safe_switch: '0',
         application_center: {},
         free_bookmarks: [],
         is_free_company: mode === 'vip' ? '0' : '1',
@@ -196,52 +184,8 @@ function okAnswer(url, mode) {
 (function main() {
   const url = $request.url || '';
   const method = ($request.method || 'GET').toUpperCase();
-
-  // 模式切换端点（http-request 事件，$response 不存在）
-  if (url.indexOf('ads-audit.local') !== -1) {
-    const m = url.match(/[?&]mode=([^&]+)/);
-    if (m) {
-      const mode = decodeURIComponent(m[1]).trim();
-      $persistentStore.write(mode, STORE_KEY);
-      $notification.post(TAG + ' 模式已切换', mode, '接下来打开/重启 AdsPower 生效');
-      $done({
-        response: {
-          status: 200,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          body: 'ADS_AUDIT_MODE -> ' + mode + '\n',
-        },
-      });
-    } else {
-      $done({
-        response: {
-          status: 200,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          body: 'ADS_AUDIT_MODE = ' + getMode() + '\n',
-        },
-      });
-    }
-    return;
-  }
-
-  const mode = getMode();
   const path = url.replace(/^https?:\/\/[^/]+/, '');
-  console.log(TAG + ' mode=' + mode + ' ' + method + ' ' + path.slice(0, 120));
+  console.log(TAG + ' ' + method + ' ' + path.slice(0, 120));
 
-  if (mode === 'passthrough') {
-    $done({});
-    return;
-  }
-
-  if (mode === 'reset') {
-    $done({ status: 502, headers: {}, body: '' });
-    return;
-  }
-
-  if (['9110', '1001', '4007', '4013', '7500'].indexOf(mode) !== -1) {
-    respond({ code: parseInt(mode, 10), msg: 'surge-audit-' + mode });
-    return;
-  }
-
-  // ok / vip
-  respond(okAnswer(url, mode));
+  respond(okAnswer(url, MODE));
 })();
