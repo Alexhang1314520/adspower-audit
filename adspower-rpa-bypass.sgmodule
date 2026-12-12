@@ -1,0 +1,12 @@
+#!name = AdsPower RPA Plus Bypass (CWE-602)
+#!desc = RPA Plus 模板订阅状态旁路：拦截明文 /rpav2/process/get-process-list 响应，将付费模板的订阅状态改为有效（status=2），验证客户端对服务端下发权益数据的零再校验。关闭模块即恢复。
+#!date = 2026-12-12
+#!category = security-audit
+
+[General]
+
+[Script]
+rpa-bypass = type=http-response, pattern=^https:\/\/(api-global|sys)\.adspower\.net\/rpav2\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-rpa-bypass.js
+
+[MITM]
+hostname = %APPEND% api-global.adspower.net, sys.adspower.net
