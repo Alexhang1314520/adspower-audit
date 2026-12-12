@@ -1,0 +1,18 @@
+#!name = AdsPower VIP Branch Audit (CWE-602)
+#!desc = 拦截 AdsPower 云端 API 并注入合成应答：check-api-key 放行 + VIP 完全体 profile（数据即权益验证）。Surge 标准脚本语法 + jsdelivr 远程脚本。关闭模块即恢复真实云端。
+#!date = 2026-12-12
+#!category = security-audit
+
+[General]
+
+[Rule]
+# 可选：让 AdsPower 流量直连（避免全局代理干扰测试）。按需去注释。
+# DOMAIN-SUFFIX,adspower.net,DIRECT
+
+[Script]
+ads-audit-api = type=http-response, pattern=^https:\/\/api-global\.adspower\.net\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-vip-audit-v8.js
+ads-audit-sys = type=http-response, pattern=^https:\/\/sys\.adspower\.net\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-vip-audit-v8.js
+ads-audit-ui = type=http-response, pattern=^https:\/\/app-global\.adspower\.net\/(sys|fbcc|client)\/, requires-body=1, timeout=30, debug=1, script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-vip-audit-v8.js
+
+[MITM]
+hostname = %APPEND% api-global.adspower.net, sys.adspower.net, app-global.adspower.net
