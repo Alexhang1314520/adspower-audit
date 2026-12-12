@@ -11,9 +11,9 @@
 
 [Script]
 # —— 云端 API 应答注入（参数以空格分隔；debug=true 便于在 Event Log 确认执行） ——
-http-response ads-audit-api pattern=^https:\/\/api-global\.adspower\.net\/ script-path=https://raw.githubusercontent.com/Alexhang1314520/adspower-audit/main/adspower-vip-audit-v2.js requires-body=true timeout=30 debug=true
-http-response ads-audit-sys pattern=^https:\/\/sys\.adspower\.net\/ script-path=https://raw.githubusercontent.com/Alexhang1314520/adspower-audit/main/adspower-vip-audit-v2.js requires-body=true timeout=30 debug=true
-http-response ads-audit-ui pattern=^https:\/\/app-global\.adspower\.net\/(sys|fbcc|client)\/ script-path=https://raw.githubusercontent.com/Alexhang1314520/adspower-audit/main/adspower-vip-audit-v2.js requires-body=true timeout=30 debug=true
+http-response ads-audit-api pattern=^https:\/\/api-global\.adspower\.net\/ script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-vip-audit-v3.js requires-body=true timeout=30 debug=true
+http-response ads-audit-sys pattern=^https:\/\/sys\.adspower\.net\/ script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-vip-audit-v3.js requires-body=true timeout=30 debug=true
+http-response ads-audit-ui pattern=^https:\/\/app-global\.adspower\.net\/(sys|fbcc|client)\/ script-path=https://cdn.jsdelivr.net/gh/Alexhang1314520/adspower-audit@main/adspower-vip-audit-v3.js requires-body=true timeout=30 debug=true
 
 [MITM]
 hostname = %APPEND% api-global.adspower.net, sys.adspower.net, app-global.adspower.net
